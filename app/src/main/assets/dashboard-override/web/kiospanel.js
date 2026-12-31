@@ -315,6 +315,6 @@
     closePanel,
     recordActivity
   });
-})();
   window.addEventListener("kiospanel:update", renderPanelUi);
   initPanelUi();
+})();
