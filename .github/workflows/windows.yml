@@ -49,6 +49,7 @@ jobs:
             --name VoxelLive-Windows-4.0.1 `
             --paths app/src/main/python `
             --add-data "app/src/main/assets/voxel_payload/app.imy;payload" `
+            --add-data "app/src/main/assets/dashboard-override;dashboard-override" `
             --collect-all TikTokLive `
             --collect-all pydantic `
             --collect-all pydantic_core `
