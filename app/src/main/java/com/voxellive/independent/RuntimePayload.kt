@@ -47,7 +47,18 @@ internal object RuntimePayload {
             marker.writeText(PAYLOAD_VERSION)
         }
 
+        applyDashboardOverride(context, runtime)
         return RuntimePaths(runtime, dependencies, data)
+    }
+
+    private fun applyDashboardOverride(context: Context, runtime: File) {
+        listOf("index.html", "app.js", "style.css").forEach { name ->
+            val target = File(runtime, "web/$name")
+            target.parentFile?.mkdirs()
+            context.assets.open("dashboard-override/web/$name").use { source ->
+                target.outputStream().use { output -> source.copyTo(output) }
+            }
+        }
     }
 
     private fun extractAssetZip(context: Context, assetName: String, destination: File) {
