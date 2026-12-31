@@ -74,7 +74,7 @@ jobs:
           python -m py_compile \
             app/src/main/python/local_launcher.py \
             app/src/main/python/event_system.py \
-            app/src/main/python/gift_overlay.py \\
+            app/src/main/python/gift_overlay.py \
             kiospanel-bridge/app.py
 
       - name: Check bundled dashboard JavaScript
