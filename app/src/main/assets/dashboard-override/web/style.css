@@ -350,3 +350,13 @@ input::placeholder,textarea::placeholder{color:#77708b!important}
 .kiospanel-remote-actions button{min-height:36px;font-size:9px}
 .kiospanel-remote-card .kiospanel-card-copy{min-height:0;margin:3px 0 0}
 @media(max-width:640px){.kiospanel-remote-card{grid-column:auto}.kiospanel-remote-actions button{flex:1}}
+
+
+/* Editable TikTok profile label; it does not authenticate or connect an account. */
+.tiktok-profile-field{display:grid;gap:8px;margin-top:14px;color:#c9c1dc;font-size:10px;font-weight:700}
+.tiktok-profile-entry{display:flex;align-items:center;gap:8px;min-width:0}
+.tiktok-profile-entry input{flex:1;min-width:0;width:100%;border:1px solid #39314f;border-radius:7px;background:#100e1b;color:#eeeaf8;padding:11px 12px;font:11px Manrope;outline:none}
+.tiktok-profile-entry input:focus{border-color:#8c83f0;box-shadow:0 0 0 3px #8c83f018}
+.tiktok-profile-entry .primary-button{white-space:nowrap;min-height:39px}
+.tiktok-profile-note{font-size:9px;font-weight:400;line-height:1.6;color:#9f96b5}
+@media(max-width:520px){.tiktok-profile-entry{align-items:stretch;flex-direction:column}.tiktok-profile-entry .primary-button{width:100%}}
