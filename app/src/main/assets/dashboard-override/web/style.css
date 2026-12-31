@@ -284,3 +284,15 @@ input::placeholder,textarea::placeholder{color:#77708b!important}
 .auto-connect-status,.auto-connect-status.connected,.auto-connect-status.ready,.auto-connect-status.live_detected,.auto-connect-status.connecting,.auto-connect-status.reconnecting{background:#211b34!important;color:#cbbcff!important;border-color:#49396c!important}
 .auth-message{background:#211b34!important;color:#ded4ff!important}
 .auth-message.error{background:#3a202e!important;color:#ffc4cf!important}
+
+
+/* KiosPanel bridge status — shares the existing VoxelLive local runtime. */
+.home-status-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.kiospanel-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #49396c;border-radius:999px;background:#211b34;color:#cbbcff;font:800 8px 'DM Mono',monospace;letter-spacing:.45px;white-space:nowrap}
+.kiospanel-pill i{display:block;width:7px;height:7px;border-radius:50%;background:#a78bfa;box-shadow:0 0 9px rgba(167,139,250,.35)}
+.kiospanel-pill.connected i{background:#a78bfa}
+.kiospanel-pill.partial i{background:#e3bd73;box-shadow:0 0 9px rgba(227,189,115,.25)}
+.kiospanel-pill.offline{border-color:#573643;background:#2a1822;color:#f1b3c0}
+.kiospanel-pill.offline i{background:#e58b9c;box-shadow:none}
+.kiospanel-summary{margin:12px 2px 0;color:#a39bb7;font:9px/1.6 'DM Mono',monospace;overflow-wrap:anywhere}
+@media(max-width:760px){.home-status-meta{justify-content:flex-start}.kiospanel-pill{padding:6px 8px;font-size:7px}}
