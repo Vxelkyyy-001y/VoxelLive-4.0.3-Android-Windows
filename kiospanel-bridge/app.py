@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 HOST = "0.0.0.0"
 PORT = int(os.environ.get("PORT") or os.environ.get("SERVER_PORT") or "8000")
 TOKEN = os.environ.get("VOXELLIVE_BRIDGE_TOKEN", "").strip()
