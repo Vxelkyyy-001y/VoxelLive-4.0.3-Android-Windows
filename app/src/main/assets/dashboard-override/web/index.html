@@ -96,10 +96,17 @@
           <a class="primary-button overlay-settings-link" href="/gift-overlay-settings">Open Gift Overlay Settings <span>↗</span></a>
         </section>
         <section class="panel tiktok-home-panel">
-          <div class="panel-head"><div><span class="section-kicker">ACCOUNT STATUS</span><h2>TikTok Connection</h2></div><span class="soon-chip" id="tiktok-chip">READ ONLY</span></div>
-          <p class="panel-copy">Status akun yang dilaporkan runtime. Kontrol pengelolaan koneksi tidak tersedia di halaman ini.</p>
-          <div class="readonly-account-status"><span class="status-indicator muted" id="tiktok-dot"></span><b id="tiktok-status">Not connected</b></div>
-          <p class="panel-copy tiktok-status-detail" id="tiktok-detail">Status akun belum tersedia.</p>
+          <div class="panel-head"><div><span class="section-kicker">ACCOUNT PROFILE</span><h2>TikTok Connection</h2></div><span class="soon-chip" id="tiktok-chip">PROFILE LABEL</span></div>
+          <p class="panel-copy">Isi username TikTok sebagai label profil yang ditampilkan di aplikasi. Kolom ini tidak meminta password dan tidak melakukan login atau mengubah status LIVE.</p>
+          <label class="tiktok-profile-field">Username TikTok
+            <div class="tiktok-profile-entry">
+              <input id="tiktok-profile-username" type="text" maxlength="25" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username">
+              <button type="button" class="primary-button" id="tiktok-profile-save">Save username</button>
+            </div>
+            <small class="tiktok-profile-note" id="tiktok-profile-note">Username hanya disimpan di perangkat ini.</small>
+          </label>
+          <div class="readonly-account-status"><span class="status-indicator muted" id="tiktok-dot"></span><b id="tiktok-status">Status belum tersedia</b></div>
+          <p class="panel-copy tiktok-status-detail" id="tiktok-detail">Indikator ini bersifat informasi dari runtime; mengisi username tidak berarti akun sudah terhubung.</p>
         </section>
         <div class="dashboard-runtime-support" hidden aria-hidden="true">
           <div id="gift-count">00 active rules</div>
