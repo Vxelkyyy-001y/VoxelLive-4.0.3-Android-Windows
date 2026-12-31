@@ -57,6 +57,22 @@ def _find_lan_ipv4() -> str:
     raise RuntimeError("Tidak menemukan IP LAN. Hubungkan laptop ke Wi-Fi terlebih dahulu.")
 
 
+def _apply_dashboard_override(bundle_root: Path, runtime: Path) -> None:
+    candidates = [
+        bundle_root / "dashboard-override" / "web",
+        bundle_root / "app" / "src" / "main" / "assets" / "dashboard-override" / "web",
+    ]
+    source_dir = next((path for path in candidates if path.is_dir()), None)
+    if source_dir is None:
+        return
+    target_dir = runtime / "web"
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for name in ("index.html", "app.js", "style.css"):
+        source = source_dir / name
+        if source.is_file():
+            shutil.copy2(source, target_dir / name)
+
+
 def _extract_payload(bundle_root: Path, app_data: Path) -> Path:
     archive_path = bundle_root / "payload" / "app.imy"
     if not archive_path.is_file():
@@ -68,6 +84,7 @@ def _extract_payload(bundle_root: Path, app_data: Path) -> Path:
     marker = app_data / "runtime" / f"{APP_VERSION}-windows.ready"
     payload_hash = hashlib.sha256(archive_path.read_bytes()).hexdigest()
     if marker.is_file() and marker.read_text(encoding="utf-8").strip() == payload_hash and (runtime / "server.pyc").is_file():
+        _apply_dashboard_override(bundle_root, runtime)
         return runtime
 
     if runtime.exists():
@@ -79,6 +96,7 @@ def _extract_payload(bundle_root: Path, app_data: Path) -> Path:
             if runtime.resolve() not in destination.parents and destination != runtime.resolve():
                 raise RuntimeError(f"Path payload tidak valid: {member.filename}")
         archive.extractall(runtime)
+    _apply_dashboard_override(bundle_root, runtime)
     if not (runtime / "server.pyc").is_file() or not (runtime / "web" / "index.html").is_file():
         raise RuntimeError("Payload VoxelLive tidak lengkap.")
     marker.parent.mkdir(parents=True, exist_ok=True)
