@@ -8,6 +8,7 @@ on:
       - 'windows/**'
       - 'app/src/main/assets/dashboard-override/**'
       - 'tests/**'
+      - 'kiospanel-bridge/**'
       - '.github/workflows/windows.yml'
   push:
     branches: [main, master]
@@ -48,6 +49,7 @@ jobs:
             app/src/main/python/local_launcher.py `
             app/src/main/python/event_system.py `
             app/src/main/python/gift_overlay.py `
+            kiospanel-bridge/app.py `
             windows/desktop_app.py
 
       - name: Check dashboard JavaScript
