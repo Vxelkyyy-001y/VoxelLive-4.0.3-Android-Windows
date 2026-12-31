@@ -170,7 +170,7 @@ def main() -> int:
             resizable=True,
             text_select=True,
             zoomable=True,
-            background_color="#f5f7fb",
+            background_color="#0b0a12",
         )
         webview.start(gui="edgechromium", debug=False)
         return 0
