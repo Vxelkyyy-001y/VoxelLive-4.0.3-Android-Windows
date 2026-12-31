@@ -1,5 +1,7 @@
 import importlib.util
 import os
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -53,6 +55,71 @@ class KiosPanelBridgeValidationTests(unittest.TestCase):
             "device_name": "  VoxelLive\n  Device  ",
         })
         self.assertEqual(value["device_name"], "VoxelLive Device")
+
+
+
+ 
+class KiosPanelPairingTests(unittest.TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        root = Path(self.temp_dir.name)
+        bridge.DATA_DIR = root
+        bridge.DATA_FILE = root / "devices.json"
+        bridge.DEVICE_AUTH_FILE = root / "device_auth.json"
+        bridge.PAIR_REQUESTS_FILE = root / "pair_requests.json"
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
+
+    def test_pair_request_approval_and_one_time_device_token(self):
+        device_id = "android-device-pair-01"
+        proof = "device-proof-" + ("a" * 48)
+        request = bridge._request_pairing({
+            "device_id": device_id,
+            "device_name": "VoxelLive Friend Device",
+            "app_version": "4.0.3",
+            "pair_secret": proof,
+        })
+        self.assertEqual(len(request["code"]), 8)
+
+        approval = bridge._approve_pairing({"code": request["code"]})
+        self.assertTrue(approval["ok"])
+        self.assertEqual(approval["device_id"], device_id)
+
+        completed = bridge._complete_pairing({"code": request["code"], "pair_secret": proof})
+        self.assertEqual(completed["status"], "approved")
+        device_token = completed["device_token"]
+        self.assertTrue(bridge._device_authorised(device_id, device_token))
+        self.assertFalse(bridge._device_authorised(device_id, bridge.TOKEN))
+
+        repeated = bridge._complete_pairing({"code": request["code"], "pair_secret": proof})
+        self.assertEqual(repeated["status"], "complete")
+        self.assertNotIn("device_token", repeated)
+
+        auth_store = json.loads(bridge.DEVICE_AUTH_FILE.read_text(encoding="utf-8"))
+        self.assertNotEqual(auth_store[device_id]["token_hash"], device_token)
+
+    def test_pairing_requires_the_original_device_proof(self):
+        request = bridge._request_pairing({
+            "device_id": "android-device-pair-02",
+            "pair_secret": "b" * 64,
+        })
+        bridge._approve_pairing({"code": request["code"]})
+        with self.assertRaises(ValueError):
+            bridge._complete_pairing({"code": request["code"], "pair_secret": "c" * 64})
+
+    def test_device_token_is_bound_to_its_device_id(self):
+        request = bridge._request_pairing({
+            "device_id": "android-device-pair-03",
+            "pair_secret": "d" * 64,
+        })
+        bridge._approve_pairing({"code": request["code"]})
+        token = bridge._complete_pairing({
+            "code": request["code"],
+            "pair_secret": "d" * 64,
+        })["device_token"]
+        self.assertTrue(bridge._device_authorised("android-device-pair-03", token))
+        self.assertFalse(bridge._device_authorised("different-device-04", token))
 
 
 if __name__ == "__main__":
