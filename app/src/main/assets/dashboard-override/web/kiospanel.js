@@ -98,7 +98,7 @@
   }
 
   function configureRemote(urlValue, tokenValue) {
-    const url = String(urlValue || '').trim().replace(/\\/+$/, '');
+    const url = String(urlValue || '').trim().replace(/\/+$/, '');
     const token = String(tokenValue || '').trim();
     let parsed;
     try { parsed = new URL(url); }
