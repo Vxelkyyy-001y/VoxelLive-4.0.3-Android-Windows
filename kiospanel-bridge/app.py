@@ -7,10 +7,12 @@ chat data, or LIVE connect/disconnect commands.
 """
 from __future__ import annotations
 
+import hashlib
 import hmac
 import json
 import os
 import re
+import secrets
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -23,6 +25,10 @@ PORT = int(os.environ.get("PORT") or os.environ.get("SERVER_PORT") or "8000")
 TOKEN = os.environ.get("VOXELLIVE_BRIDGE_TOKEN", "").strip()
 DATA_DIR = Path(os.environ.get("VOXELLIVE_BRIDGE_DATA", "data"))
 DATA_FILE = DATA_DIR / "devices.json"
+DEVICE_AUTH_FILE = DATA_DIR / "device_auth.json"
+PAIR_REQUESTS_FILE = DATA_DIR / "pair_requests.json"
+PAIR_TTL_SECONDS = 600
+PAIR_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 MAX_BODY = 32 * 1024
 DEVICE_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{3,100}$")
 ALLOWED_ORIGINS = {
@@ -45,6 +51,125 @@ def _write_store(value: dict) -> None:
     temporary = DATA_FILE.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(temporary, DATA_FILE)
+
+
+def _read_json_dict(path: Path) -> dict:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def _write_json_dict(path: Path, value: dict) -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(temporary, path)
+
+
+def _secret_hash(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def _request_pairing(raw: dict) -> dict:
+    snapshot = _normalise_snapshot(raw)
+    pair_secret = str(raw.get("pair_secret") or "").strip()
+    if len(pair_secret) < 32 or len(pair_secret) > 200:
+        raise ValueError("pair_secret must contain 32-200 characters.")
+
+    now = time.time()
+    with LOCK:
+        requests = _read_json_dict(PAIR_REQUESTS_FILE)
+        requests = {
+            code: item for code, item in requests.items()
+            if isinstance(item, dict) and float(item.get("expires_at", 0)) > now
+        }
+        # Keep one active request per device to avoid confusing duplicate codes.
+        requests = {
+            code: item for code, item in requests.items()
+            if item.get("device_id") != snapshot["device_id"]
+        }
+        if len(requests) >= 100:
+            raise ValueError("Too many pending pairing requests. Try again later.")
+        code = "".join(secrets.choice(PAIR_CODE_ALPHABET) for _ in range(8))
+        while code in requests:
+            code = "".join(secrets.choice(PAIR_CODE_ALPHABET) for _ in range(8))
+        requests[code] = {
+            "device_id": snapshot["device_id"],
+            "device_name": snapshot["device_name"],
+            "app_version": snapshot["app_version"],
+            "pair_secret_hash": _secret_hash(pair_secret),
+            "status": "pending",
+            "created_at": now,
+            "expires_at": now + PAIR_TTL_SECONDS,
+        }
+        _write_json_dict(PAIR_REQUESTS_FILE, requests)
+    return {"ok": True, "code": code, "expires_in": PAIR_TTL_SECONDS}
+
+
+def _approve_pairing(raw: dict) -> dict:
+    code = _clean_text(raw.get("code"), 8).upper()
+    now = time.time()
+    with LOCK:
+        requests = _read_json_dict(PAIR_REQUESTS_FILE)
+        item = requests.get(code)
+        if not isinstance(item, dict) or float(item.get("expires_at", 0)) <= now:
+            raise ValueError("Pairing code not found or expired.")
+        if item.get("status") != "pending":
+            raise ValueError("Pairing code has already been processed.")
+        device_token = secrets.token_urlsafe(48)
+        auth_store = _read_json_dict(DEVICE_AUTH_FILE)
+        auth_store[item["device_id"]] = {
+            "token_hash": _secret_hash(device_token),
+            "created_at": now,
+        }
+        item["status"] = "approved"
+        # Temporary server-side handoff; the device can retrieve it once using
+        # the pair_secret whose hash was stored with the request.
+        item["handoff_token"] = device_token
+        item["token_delivered"] = False
+        _write_json_dict(DEVICE_AUTH_FILE, auth_store)
+        _write_json_dict(PAIR_REQUESTS_FILE, requests)
+    return {"ok": True, "device_id": item["device_id"], "message": "Device approved. It can now finish pairing."}
+
+
+def _complete_pairing(raw: dict) -> dict:
+    code = _clean_text(raw.get("code"), 8).upper()
+    pair_secret = str(raw.get("pair_secret") or "").strip()
+    if len(pair_secret) < 32:
+        raise ValueError("Invalid pairing proof.")
+    now = time.time()
+    with LOCK:
+        requests = _read_json_dict(PAIR_REQUESTS_FILE)
+        item = requests.get(code)
+        if not isinstance(item, dict) or float(item.get("expires_at", 0)) <= now:
+            raise ValueError("Pairing code not found or expired.")
+        if not hmac.compare_digest(str(item.get("pair_secret_hash", "")), _secret_hash(pair_secret)):
+            raise ValueError("Pairing proof does not match this device.")
+        if item.get("status") == "pending":
+            return {"ok": True, "status": "pending"}
+        if item.get("status") != "approved" or item.get("token_delivered"):
+            return {"ok": True, "status": "complete"}
+        device_token = str(item.get("handoff_token") or "")
+        if not device_token:
+            raise ValueError("Pairing token is no longer available. Request a new code.")
+        item["handoff_token"] = ""
+        item["token_delivered"] = True
+        item["status"] = "complete"
+        _write_json_dict(PAIR_REQUESTS_FILE, requests)
+    return {"ok": True, "status": "approved", "device_token": device_token}
+
+
+def _device_authorised(device_id: str, supplied_token: str) -> bool:
+    if not device_id or not supplied_token:
+        return False
+    auth_store = _read_json_dict(DEVICE_AUTH_FILE)
+    entry = auth_store.get(device_id)
+    if not isinstance(entry, dict):
+        return False
+    expected_hash = str(entry.get("token_hash") or "")
+    return bool(expected_hash) and hmac.compare_digest(expected_hash, _secret_hash(supplied_token))
 
 
 def _clean_text(value, limit: int = 80) -> str:
@@ -145,7 +270,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path.startswith("/api/"):
             if not self._authorised():
-                self._json(401, {"ok": False, "message": "Missing or invalid bridge token."})
+                self._json(401, {"ok": False, "message": "Missing or invalid admin token."})
                 return
             if path == "/api/devices":
                 with LOCK:
@@ -160,14 +285,30 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
-        if path != "/api/sync":
-            self._json(404, {"ok": False, "message": "Not found."})
-            return
-        if not self._authorised():
-            self._json(401, {"ok": False, "message": "Missing or invalid bridge token."})
-            return
         try:
-            snapshot = _normalise_snapshot(self._body())
+            raw = self._body()
+            if path == "/api/pair/request":
+                self._json(200, _request_pairing(raw))
+                return
+            if path == "/api/pair/complete":
+                self._json(200, _complete_pairing(raw))
+                return
+            if path == "/api/pair/approve":
+                if not self._authorised():
+                    self._json(401, {"ok": False, "message": "Missing or invalid admin token."})
+                    return
+                self._json(200, _approve_pairing(raw))
+                return
+            if path != "/api/sync":
+                self._json(404, {"ok": False, "message": "Not found."})
+                return
+            snapshot = _normalise_snapshot(raw)
+            supplied = self.headers.get("Authorization", "")
+            prefix = "Bearer "
+            device_token = supplied[len(prefix):].strip() if supplied.startswith(prefix) else ""
+            if not _device_authorised(snapshot["device_id"], device_token):
+                self._json(401, {"ok": False, "message": "Device is not paired or its device token is invalid."})
+                return
         except ValueError as exc:
             self._json(400, {"ok": False, "message": str(exc)})
             return
@@ -205,22 +346,29 @@ input{width:min(480px,100%);margin:8px 0}button{background:#7651dc;border-color:
 <div class="eyebrow">VOXELLIVE · KIOSPANEL BRIDGE</div><h1>Control Bridge</h1>
 <p>Halaman status sinkronisasi perangkat VoxelLive. Data yang dikirim hanya status Minecraft, nama preset aktif, jumlah preset, Gift Mapping, dan aturan Overlay. Tidak menerima kredensial atau event TikTok.</p>
 <section class="card">
-<strong>Bridge access</strong><br><input id="token" type="password" autocomplete="off" placeholder="Masukkan Bridge Token">
-<button id="load">Load devices</button><p class="muted" id="message">Token hanya disimpan sementara di tab browser ini.</p>
+<strong>Admin access</strong><br><input id="token" type="password" autocomplete="off" placeholder="Masukkan admin token dari Environment Variables">
+<button id="load">Load devices</button>
+<p class="muted" id="message">Master token hanya untuk admin di halaman server ini; jangan masukkan ke aplikasi VoxelLive atau bagikan ke pengguna lain.</p>
 </section>
-<section class="card"><strong>Connected devices</strong><div id="devices"><p class="muted">Masukkan token untuk melihat perangkat.</p></div></section>
+<section class="card">
+<strong>Approve a device</strong>
+<p class="muted">Minta kode pairing dari aplikasi VoxelLive, lalu masukkan kode tersebut di sini.</p>
+<input id="pair-code" type="text" maxlength="8" autocomplete="off" placeholder="8-character pairing code" spellcheck="false">
+<button id="approve">Approve device</button>
+</section>
+<section class="card"><strong>Connected devices</strong><div id="devices"><p class="muted">Masukkan admin token untuk melihat perangkat.</p></div></section>
 </main>
 <script>
 const tokenInput=document.getElementById('token'),message=document.getElementById('message'),container=document.getElementById('devices');
-tokenInput.value=sessionStorage.getItem('vxl_bridge_token')||'';
+tokenInput.value=sessionStorage.getItem('vxl_admin_token')||'';
 function el(tag,text,cls){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node}
 async function load(){
- const token=tokenInput.value.trim();if(!token){message.textContent='Masukkan Bridge Token.';return}
+ const token=tokenInput.value.trim();if(!token){message.textContent='Masukkan admin token.';return}
  message.textContent='Memuat perangkat…';
  try{
   const res=await fetch('/api/devices',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
   const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.message||'Request gagal.');
-  sessionStorage.setItem('vxl_bridge_token',token);container.replaceChildren();
+  sessionStorage.setItem('vxl_admin_token',token);container.replaceChildren();
   if(!data.devices.length){container.append(el('p','Belum ada perangkat yang mengirim data.','muted'))}
   data.devices.forEach(device=>{
    const card=el('article','','device'),head=el('div','','device-head');
@@ -239,7 +387,20 @@ async function load(){
   message.textContent='Terakhir diperbarui: '+new Date().toLocaleTimeString('id-ID');
  }catch(error){message.textContent=error.message}
 }
+async function approve(){
+ const token=tokenInput.value.trim(),code=document.getElementById('pair-code').value.trim().toUpperCase();
+ if(!token||!code){message.textContent='Masukkan admin token dan kode pairing.';return}
+ message.textContent='Menyetujui perangkat…';
+ try{
+  const res=await fetch('/api/pair/approve',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({code})});
+  const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.message||'Pairing gagal.');
+  document.getElementById('pair-code').value='';
+  message.textContent='Perangkat '+data.device_id+' disetujui. Aplikasi akan menerima akses perangkat otomatis.';
+  await load();
+ }catch(error){message.textContent=error.message}
+}
 document.getElementById('load').addEventListener('click',load);
+document.getElementById('approve').addEventListener('click',approve);
 if(tokenInput.value)load();
 </script>
 </body></html>"""
