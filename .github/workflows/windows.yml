@@ -81,3 +81,17 @@ jobs:
           path: dist/VoxelLive-Windows-4.0.1.exe
           if-no-files-found: error
           retention-days: 14
+
+      - name: Package KiosPanel Bridge
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path kiospanel-bridge\* -DestinationPath dist\VoxelLive-KiosPanel-Bridge.zip -Force
+
+      - name: Upload KiosPanel Bridge package
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoxelLive-KiosPanel-Bridge
+          path: dist/VoxelLive-KiosPanel-Bridge.zip
+          if-no-files-found: error
+          retention-days: 14
