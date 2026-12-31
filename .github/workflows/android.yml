@@ -2,6 +2,12 @@ name: Build VoxelLive Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'app/**'
+      - 'tests/**'
+      - '.github/workflows/android.yml'
   push:
     branches: [main, master]
     paths:
@@ -49,6 +55,9 @@ jobs:
           test -f app/build.gradle.kts
           test -f app/src/main/assets/voxel_payload/app.imy
           test -f app/src/main/assets/voxel_payload/requirements-common.imy
+          test -f app/src/main/assets/dashboard-override/web/index.html
+          test -f app/src/main/assets/dashboard-override/web/app.js
+          test -f app/src/main/assets/dashboard-override/web/style.css
           test -f app/src/main/python/local_launcher.py
           test -f app/src/main/python/event_system.py
           test -f app/src/main/python/gift_overlay.py
@@ -79,6 +88,7 @@ jobs:
           print(target / "web/app.js")
           PY
           node --check build/dashboard-check/web/app.js
+          node --check app/src/main/assets/dashboard-override/web/app.js
 
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
