@@ -798,6 +798,23 @@ async function refreshStatus() {
     await refreshRealChatStatus();
   } catch { setConnection(false, 'Server dashboard tidak terjangkau'); }
 }
+function renderKiosPanel(detail = {}) {
+  const pill = $('#kiospanel-pill');
+  const label = $('#kiospanel-label');
+  const summary = $('#kiospanel-summary');
+  if (!pill || !label || !summary) return;
+  const state = detail.connected ? 'connected' : detail.partial ? 'partial' : detail.running ? 'offline' : 'syncing';
+  pill.dataset.state = state;
+  pill.classList.toggle('connected', state === 'connected');
+  pill.classList.toggle('partial', state === 'partial');
+  pill.classList.toggle('offline', state === 'offline');
+  label.textContent = state === 'connected' ? 'KIOSPANEL LINKED' : state === 'partial' ? 'KIOSPANEL PARTIAL' : state === 'offline' ? 'KIOSPANEL OFFLINE' : 'KIOSPANEL SYNCING';
+  summary.textContent = detail.lastError
+    ? 'KiosPanel · ' + detail.lastError
+    : detail.summary || 'KiosPanel lokal sedang menyiapkan sinkronisasi.';
+  pill.title = detail.lastSyncAt ? 'Sinkron terakhir: ' + new Date(detail.lastSyncAt).toLocaleTimeString('id-ID',{hour12:false}) : 'Sinkronisasi lokal VoxelLive';
+}
+window.addEventListener('kiospanel:update', event => renderKiosPanel(event.detail || {}));
 function updateClock() { $('#clock').textContent = new Date().toLocaleTimeString('id-ID',{hour12:false}); }
 
 async function initialize() {
@@ -808,6 +825,10 @@ async function initialize() {
   } catch (err) { toast(err.message); }
   try { await loadEventSettings(); } catch (err) { $('#event-system-status').textContent = 'Unavailable'; $('#event-system-detail').textContent = err.message; }
   await refreshStatus();
+  if (window.KiosPanel) {
+    renderKiosPanel(window.KiosPanel.snapshot());
+    window.KiosPanel.start();
+  }
   updateClock();
   if (!window.voxelPollingStarted) {
     window.voxelPollingStarted = true;
@@ -932,6 +953,7 @@ $('#access-form').addEventListener('submit', async (event) => {
 $('#logout-button').addEventListener('click', async () => {
   clearInterval(accessPollTimer); accessPollTimer = null;
   try { await post('/api/auth/logout', {}); } catch (err) { console.warn('Logout API:', err); }
+  if (window.KiosPanel) window.KiosPanel.stop();
   localStorage.removeItem('voxellive_access_token');
   localStorage.removeItem('voxellive_pending_request_token');
   document.body.classList.remove('authenticated');
