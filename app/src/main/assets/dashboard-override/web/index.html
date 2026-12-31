@@ -208,19 +208,15 @@
         </article>
 
         <article class="kiospanel-card kiospanel-remote-card">
-          <div class="kiospanel-card-top"><span class="kiospanel-card-icon">↗</span><span class="kiospanel-card-label">HOSTED KIOSPANEL BRIDGE</span></div>
-          <strong class="kiospanel-device-title">Remote connection</strong>
-          <label class="kiospanel-field">HTTPS public host
-            <input id="kiospanel-remote-url" type="url" inputmode="url" placeholder="https://your-panel.kiospanel.my.id" autocomplete="url">
-          </label>
-          <label class="kiospanel-field">Bridge token
-            <input id="kiospanel-remote-token" type="password" placeholder="Paste private token" autocomplete="new-password">
-          </label>
+          <div class="kiospanel-card-top"><span class="kiospanel-card-icon">↗</span><span class="kiospanel-card-label">CENTRAL KIOSPANEL SERVER</span></div>
+          <strong class="kiospanel-device-title">VoxelLive Control Bridge</strong>
+          <code class="kiospanel-server-host" id="kiospanel-server-host">https://voxellive-bridge.kiospanel.my.id</code>
+          <p class="kiospanel-card-copy">Master token disimpan di server. Setiap instalasi VoxelLive memakai akses perangkatnya sendiri.</p>
           <div class="kiospanel-remote-actions">
-            <button type="button" class="primary-button" id="kiospanel-remote-save">Save & Connect</button>
-            <button type="button" class="outline-button" id="kiospanel-remote-clear">Clear</button>
+            <button type="button" class="primary-button" id="kiospanel-pair-request">Pair this device</button>
           </div>
-          <p class="kiospanel-card-copy" id="kiospanel-remote-status">Not configured. Set the host and same private token used by the KiosPanel container.</p>
+          <code class="kiospanel-pair-code" id="kiospanel-pair-code" hidden></code>
+          <p class="kiospanel-card-copy" id="kiospanel-pair-status">Perangkat belum dipasangkan. Minta kode, lalu admin menyetujuinya dari halaman Bridge.</p>
         </article>
 
         <article class="kiospanel-card">
