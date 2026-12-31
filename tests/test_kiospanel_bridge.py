@@ -1,12 +1,14 @@
+import importlib.util
 import os
-import sys
 import unittest
 from pathlib import Path
 
 os.environ.setdefault("VOXELLIVE_BRIDGE_TOKEN", "test-token-that-is-long-enough-123456")
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kiospanel-bridge"))
-
-import app as bridge
+BRIDGE_PATH = Path(__file__).resolve().parents[1] / "kiospanel-bridge" / "app.py"
+SPEC = importlib.util.spec_from_file_location("voxellive_kiospanel_bridge_test_module", BRIDGE_PATH)
+bridge = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(bridge)
 
 
 class KiosPanelBridgeValidationTests(unittest.TestCase):
