@@ -296,3 +296,46 @@ input::placeholder,textarea::placeholder{color:#77708b!important}
 .kiospanel-pill.offline i{background:#e58b9c;box-shadow:none}
 .kiospanel-summary{margin:12px 2px 0;color:#a39bb7;font:9px/1.6 'DM Mono',monospace;overflow-wrap:anywhere}
 @media(max-width:760px){.home-status-meta{justify-content:flex-start}.kiospanel-pill{padding:6px 8px;font-size:7px}}
+
+
+/* KiosPanel Control Center — local dashboard panel, no external pairing service. */
+.kiospanel-open-button{white-space:nowrap;min-height:34px;padding:8px 11px;font-size:9px}
+.kiospanel-backdrop{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(4,3,9,.82);backdrop-filter:blur(10px)}
+.kiospanel-backdrop.open{display:flex}
+.kiospanel-dialog{width:min(920px,100%);max-height:min(88vh,900px);overflow:auto;padding:24px;border:1px solid #39314f;border-radius:18px;background:#100e1b;color:#eeeaf8;box-shadow:0 24px 90px rgba(0,0,0,.6)}
+.kiospanel-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:20px}
+.kiospanel-dialog-head h2{margin:6px 0;font-size:25px;letter-spacing:-.8px;color:#f2edff}
+.kiospanel-dialog-head h2 em{color:#b9a4ff;font-style:normal}
+.kiospanel-dialog-head p{margin:0;color:#a39bb7;font-size:11px;line-height:1.6}
+.kiospanel-close{width:36px;height:36px;flex:0 0 36px;border:1px solid #39314f;border-radius:10px;background:#211b34;color:#eeeaf8;font-size:22px;cursor:pointer}
+.kiospanel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kiospanel-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:16px;border:1px solid #302a43;border-radius:13px;background:#171424}
+.kiospanel-card-top{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.kiospanel-card-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid #49396c;border-radius:9px;background:#211b34;color:#cbbcff;font-size:15px}
+.kiospanel-card-label{color:#a99bc9;font:800 8px 'DM Mono',monospace;letter-spacing:.6px}
+.kiospanel-device-title{margin-bottom:8px;color:#f2edff;font-size:17px}
+.kiospanel-device-id{display:block;width:100%;padding:10px;border:1px solid #39314f;border-radius:8px;background:#100e1b;color:#cbbcff;font:10px 'DM Mono',monospace;overflow-wrap:anywhere}
+.kiospanel-metric{display:block;margin:0 0 5px;color:#f2edff;font-size:22px;line-height:1.25;overflow-wrap:anywhere}
+.kiospanel-metric-small{font-size:17px}
+.kiospanel-card-copy{min-height:34px;margin:4px 0 14px;color:#a39bb7;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.kiospanel-card .outline-button,.kiospanel-action-link{margin-top:auto;min-height:36px}
+.kiospanel-action-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.kiospanel-activity{margin-top:16px;padding:16px;border:1px solid #302a43;border-radius:13px;background:#171424}
+.kiospanel-activity-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.kiospanel-activity-head h3{margin:5px 0 0;color:#f2edff;font-size:16px}
+.kiospanel-log-list{display:grid;gap:7px;max-height:190px;overflow:auto}
+.kiospanel-log-item{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:9px 10px;border:1px solid #302a43;border-radius:8px;background:#100e1b}
+.kiospanel-log-time{color:#9e92bd;font:9px 'DM Mono',monospace}
+.kiospanel-log-message{color:#d4cde3;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.kiospanel-log-item.warning .kiospanel-log-message{color:#e7c58a}
+.kiospanel-empty-log{margin:0;padding:14px;color:#a39bb7;text-align:center;font-size:10px}
+.kiospanel-disclaimer{margin:12px 2px 0;color:#817994;font-size:9px;line-height:1.5}
+@media(max-width:640px){
+  .kiospanel-backdrop{padding:10px}
+  .kiospanel-dialog{max-height:92vh;padding:15px;border-radius:14px}
+  .kiospanel-grid{grid-template-columns:1fr}
+  .kiospanel-dialog-head h2{font-size:21px}
+  .kiospanel-card{padding:13px}
+  .home-status-meta{width:100%;justify-content:flex-start}
+  .kiospanel-open-button{font-size:8px;padding:7px 9px}
+}
