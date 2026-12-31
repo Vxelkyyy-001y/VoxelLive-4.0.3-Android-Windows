@@ -74,12 +74,6 @@
           <div class="panel-head"><div><span class="section-kicker">SYSTEM SNAPSHOT</span><h2>Connection Status</h2></div><span class="live-clock" id="clock">--:--:--</span></div>
           <div class="home-status-grid">
             <article class="home-status-item">
-              <span class="status-icon tiktok-icon">♪</span>
-              <div class="home-status-copy"><span class="status-label">TIKTOK CONNECTION</span><h3 id="tiktok-status">Not connected</h3><p id="tiktok-detail">Status akun belum tersedia.</p></div>
-              <span class="status-indicator muted" id="tiktok-dot"></span>
-              <span class="soon-chip" id="tiktok-chip">STATUS ONLY</span>
-            </article>
-            <article class="home-status-item">
               <span class="status-icon mc-icon">▧</span>
               <div class="home-status-copy"><span class="status-label">MINECRAFT WEBSOCKET</span><h3 id="mc-status">Waiting for link</h3><p id="mc-detail">WebSocket · Port 6464</p></div>
               <span class="status-indicator muted" id="mc-dot"></span>
@@ -101,9 +95,10 @@
           <a class="primary-button overlay-settings-link" href="/gift-overlay-settings">Open Gift Overlay Settings <span>↗</span></a>
         </section>
         <section class="panel tiktok-home-panel">
-          <div class="panel-head"><div><span class="section-kicker">ACCOUNT STATUS</span><h2>TikTok Connection</h2></div><span class="soon-chip">READ ONLY</span></div>
-          <p class="panel-copy">Panel ini hanya menampilkan status akun yang tersedia di runtime. Pengelolaan koneksi akun tidak dilakukan dari halaman Home.</p>
-          <div class="readonly-account-status"><span class="status-indicator muted" id="tiktok-status-dot-secondary"></span><span id="tiktok-status-secondary">Status akun ditampilkan di Connection Status.</span></div>
+          <div class="panel-head"><div><span class="section-kicker">ACCOUNT STATUS</span><h2>TikTok Connection</h2></div><span class="soon-chip" id="tiktok-chip">READ ONLY</span></div>
+          <p class="panel-copy">Status akun yang dilaporkan runtime. Kontrol pengelolaan koneksi tidak tersedia di halaman ini.</p>
+          <div class="readonly-account-status"><span class="status-indicator muted" id="tiktok-dot"></span><b id="tiktok-status">Not connected</b></div>
+          <p class="panel-copy tiktok-status-detail" id="tiktok-detail">Status akun belum tersedia.</p>
         </section>
         <div class="dashboard-runtime-support" hidden aria-hidden="true">
           <div id="gift-count">00 active rules</div>
