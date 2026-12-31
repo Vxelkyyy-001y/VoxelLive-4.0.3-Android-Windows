@@ -28,6 +28,7 @@ internal object RuntimePayload {
             File(runtime, "web/index.html").isFile &&
             File(runtime, "web/app.js").isFile &&
             File(runtime, "web/style.css").isFile &&
+            File(runtime, "web/kiospanel.js").isFile &&
             File(dependencies, "pydantic_core/_pydantic_core.cpython-314-aarch64-linux-android.so").isFile
 
         if (!ready) {
@@ -52,7 +53,7 @@ internal object RuntimePayload {
     }
 
     private fun applyDashboardOverride(context: Context, runtime: File) {
-        listOf("index.html", "app.js", "style.css").forEach { name ->
+        listOf("index.html", "app.js", "style.css", "kiospanel.js").forEach { name ->
             val target = File(runtime, "web/$name")
             target.parentFile?.mkdirs()
             context.assets.open("dashboard-override/web/$name").use { source ->
