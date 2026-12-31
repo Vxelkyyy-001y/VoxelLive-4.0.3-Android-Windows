@@ -67,7 +67,7 @@ def _apply_dashboard_override(bundle_root: Path, runtime: Path) -> None:
         return
     target_dir = runtime / "web"
     target_dir.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "app.js", "style.css"):
+    for name in ("index.html", "app.js", "style.css", "kiospanel.js"):
         source = source_dir / name
         if source.is_file():
             shutil.copy2(source, target_dir / name)
