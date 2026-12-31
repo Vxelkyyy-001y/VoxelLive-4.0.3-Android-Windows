@@ -174,6 +174,129 @@
     emit();
   }
 
+  function renderPanelUi() {
+    const modal = document.getElementById('kiospanel-modal');
+    if (!modal) return;
+    const setText = (id, value) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    };
+    setText('kiospanel-device-id', state.deviceId);
+    setText('kiospanel-mc-status', state.minecraftConnected ? 'Connected' : 'Disconnected');
+    setText('kiospanel-mc-detail', state.lastError || 'Minecraft Bedrock WebSocket · Port 6464');
+    setText('kiospanel-preset-value', state.activePreset || 'No active preset');
+    setText('kiospanel-preset-count', state.presetCount + ' preset(s)');
+    setText('kiospanel-gift-value', state.activeGiftCount + ' / ' + state.giftCount);
+    setText('kiospanel-overlay-value', String(state.overlayRuleCount));
+    const list = document.getElementById('kiospanel-log-list');
+    if (list) {
+      list.replaceChildren();
+      const entries = getActivityLog();
+      if (!entries.length) {
+        const empty = document.createElement('p');
+        empty.className = 'kiospanel-empty-log';
+        empty.textContent = 'Belum ada aktivitas.';
+        list.appendChild(empty);
+      } else {
+        entries.slice(0, 30).forEach(entry => {
+          const row = document.createElement('div');
+          row.className = 'kiospanel-log-item' + (entry.level === 'warning' ? ' warning' : '');
+          const time = document.createElement('span');
+          time.className = 'kiospanel-log-time';
+          time.textContent = new Date(entry.time).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false});
+          const message = document.createElement('span');
+          message.className = 'kiospanel-log-message';
+          message.textContent = String(entry.message || '');
+          row.append(time, message);
+          list.appendChild(row);
+        });
+      }
+    }
+  }
+
+  function openPanel() {
+    const modal = document.getElementById('kiospanel-modal');
+    if (!modal) return;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    recordActivity('KiosPanel Control Center dibuka.');
+    renderPanelUi();
+    const closeButton = document.getElementById('kiospanel-close');
+    if (closeButton) closeButton.focus();
+  }
+
+  function closePanel() {
+    const modal = document.getElementById('kiospanel-modal');
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    const opener = document.getElementById('kiospanel-open');
+    if (opener) opener.focus();
+  }
+
+  async function copyDeviceId() {
+    const button = document.getElementById('kiospanel-copy-device');
+    try {
+      await navigator.clipboard.writeText(state.deviceId);
+      if (button) button.textContent = 'Copied';
+      recordActivity('Device ID disalin.');
+    } catch (_) {
+      window.prompt('Copy Device ID:', state.deviceId);
+    }
+    if (button) window.setTimeout(() => { button.textContent = 'Copy Device ID'; }, 1600);
+  }
+
+  function initPanelUi() {
+    const opener = document.getElementById('kiospanel-open');
+    const closer = document.getElementById('kiospanel-close');
+    const modal = document.getElementById('kiospanel-modal');
+    if (!modal) return;
+    if (opener) opener.addEventListener('click', openPanel);
+    if (closer) closer.addEventListener('click', closePanel);
+    modal.addEventListener('click', event => {
+      if (event.target === modal) closePanel();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && modal.classList.contains('open')) closePanel();
+    });
+    const copyButton = document.getElementById('kiospanel-copy-device');
+    if (copyButton) copyButton.addEventListener('click', copyDeviceId);
+    const refreshButton = document.getElementById('kiospanel-refresh');
+    if (refreshButton) refreshButton.addEventListener('click', async () => {
+      refreshButton.disabled = true;
+      refreshButton.textContent = 'Refreshing…';
+      recordActivity('Penyegaran status dimulai.');
+      await sync();
+      renderPanelUi();
+      refreshButton.disabled = false;
+      refreshButton.textContent = 'Refresh status';
+    });
+    const presetButton = document.getElementById('kiospanel-open-presets');
+    if (presetButton) presetButton.addEventListener('click', () => {
+      closePanel();
+      const target = document.getElementById('active-preset-select');
+      if (target) {
+        target.scrollIntoView({behavior:'smooth', block:'center'});
+        target.focus({preventScroll:true});
+      }
+      recordActivity('Preset Manager dibuka dari KiosPanel.');
+    });
+    const giftsButton = document.getElementById('kiospanel-open-gifts');
+    if (giftsButton) giftsButton.addEventListener('click', () => {
+      closePanel();
+      const nav = document.querySelector('.side-nav [data-page="gifts"]') ||
+        document.querySelector('.mobile-nav [data-page="gifts"]');
+      if (nav) nav.click();
+      recordActivity('Gift Manager dibuka dari KiosPanel.');
+    });
+    const clearButton = document.getElementById('kiospanel-clear-log');
+    if (clearButton) clearButton.addEventListener('click', () => {
+      try { localStorage.removeItem(LOG_KEY); } catch (_) {}
+      renderPanelUi();
+    });
+    renderPanelUi();
+  }
+
   function subscribe(callback) {
     if (typeof callback !== 'function') return () => {};
     listeners.add(callback);
@@ -187,6 +310,11 @@
     sync,
     snapshot,
     subscribe,
-    getActivityLog
+    getActivityLog,
+    openPanel,
+    closePanel,
+    recordActivity
   });
 })();
+  window.addEventListener("kiospanel:update", renderPanelUi);
+  initPanelUi();
