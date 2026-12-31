@@ -5,6 +5,7 @@
   const LOG_KEY = 'voxellive_kiospanel_activity';
   const REMOTE_URL_KEY = 'voxellive_kiospanel_remote_url';
   const REMOTE_TOKEN_KEY = 'voxellive_kiospanel_remote_token';
+  const TIKTOK_PROFILE_KEY = 'voxellive_tiktok_profile_username';
   const POLL_MS = 5000;
   const listeners = new Set();
   let timer = null;
@@ -45,6 +46,47 @@
 
   function snapshot() {
     return {...state};
+  }
+
+  function initTikTokProfileField() {
+    const input = document.getElementById('tiktok-profile-username');
+    const saveButton = document.getElementById('tiktok-profile-save');
+    const note = document.getElementById('tiktok-profile-note');
+    if (!input || !saveButton) return;
+
+    try {
+      const saved = localStorage.getItem(TIKTOK_PROFILE_KEY) || '';
+      input.value = saved ? '@' + saved : '';
+    } catch (_) {}
+
+    const save = () => {
+      const username = String(input.value || '').trim().replace(/^@+/, '');
+      if (username && !/^[A-Za-z0-9._]{2,24}$/.test(username)) {
+        if (note) note.textContent = 'Gunakan 2–24 karakter: huruf, angka, titik, atau garis bawah.';
+        input.focus();
+        return;
+      }
+      try {
+        if (username) localStorage.setItem(TIKTOK_PROFILE_KEY, username);
+        else localStorage.removeItem(TIKTOK_PROFILE_KEY);
+      } catch (_) {
+        if (note) note.textContent = 'Tidak bisa menyimpan di perangkat ini. Periksa penyimpanan aplikasi.';
+        return;
+      }
+      input.value = username ? '@' + username : '';
+      if (note) note.textContent = username
+        ? 'Username tersimpan di perangkat ini. Ini hanya label profil, bukan status login.'
+        : 'Username dihapus dari perangkat ini.';
+      recordActivity(username ? 'Label username TikTok diperbarui.' : 'Label username TikTok dihapus.');
+    };
+
+    saveButton.addEventListener('click', save);
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        save();
+      }
+    });
   }
 
   function getActivityLog() {
@@ -378,6 +420,7 @@
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && modal.classList.contains('open')) closePanel();
     });
+    initTikTokProfileField();
     const copyButton = document.getElementById('kiospanel-copy-device');
     if (copyButton) copyButton.addEventListener('click', copyDeviceId);
     const refreshButton = document.getElementById('kiospanel-refresh');
