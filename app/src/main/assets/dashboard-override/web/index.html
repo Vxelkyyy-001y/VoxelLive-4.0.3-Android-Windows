@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a2b">
+  <title>VoxelLive Ultimate — LIVE Control Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <section class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span><b>voxel<span>live</span></b><small>ULTIMATE CONTROL STUDIO</small></span></div>
+      <div class="auth-tabs" role="tablist" aria-label="Pilih autentikasi">
+        <button type="button" class="auth-tab active" id="auth-login-tab" data-auth-mode="login" role="tab" aria-selected="true">LOGIN</button>
+        <button type="button" class="auth-tab" id="auth-redeem-tab" data-auth-mode="redeem" role="tab" aria-selected="false">REDEEM</button>
+      </div>
+      <div class="auth-eyebrow" id="auth-eyebrow">WELCOME BACK</div>
+      <h1 id="auth-title">Welcome <em>back.</em></h1>
+      <p class="auth-copy" id="auth-description">Masuk menggunakan nama dan password VoxelLive kamu.</p>
+      <form id="login-form" class="auth-form">
+        <label>Nama<input id="login-name" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" placeholder="Nama akun"></label>
+        <label>Password<input id="login-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="Password akun"></label>
+        <button class="auth-submit" type="submit" id="login-submit">LOGIN <span>→</span></button>
+      </form>
+      <form id="access-form" class="auth-form" hidden>
+        <label>Nama<input id="access-name" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" placeholder="Contoh: abcdefg123"></label>
+        <label>Password<input id="access-password" name="new-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Minimal 8 karakter"></label>
+        <label>Redeem Code<input id="access-code" type="text" autocomplete="off" required maxlength="24" placeholder="VXL-RDM-XXXX-XXXX" spellcheck="false"></label>
+        <button class="auth-submit" type="submit" id="access-submit">REDEEM <span>→</span></button>
+      </form>
+      <div class="auth-message" id="auth-message" role="status" aria-live="polite"></div>
+      <div class="auth-footnote" id="auth-footnote">Belum punya akun? Pilih REDEEM. Redeem Code baru digunakan setelah admin menekan TERIMA di VoxelCloud. Setelah disetujui, login menggunakan nama dan password yang dibuat.</div>
+    </div>
+  </section>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="VoxelLive Ultimate home">
+        <span class="brand-mark"><i></i><i></i><i></i><i></i></span>
+        <span><b>voxel<span>live</span></b><small>ULTIMATE CONTROL STUDIO</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Navigasi utama">
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Home</span><span class="nav-dot"></span></button>
+        <button class="nav-item" data-page="gifts"><span class="nav-icon">✳</span><span>Gift</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="build-card"><span class="build-orb"></span><div><b>PUBLIC BETA</b><small>VoxelLive 4.0</small></div><span class="build-tag">ULT</span></div>
+        <div class="sidebar-foot">MADE FOR YOUR WORLD <span>◆</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark mini"><i></i><i></i><i></i><i></i></span><b>voxel<span>live</span></b></div>
+        <div class="breadcrumb"><span>WORKSPACE</span><b>/</b><strong id="crumb-title">Home</strong></div>
+        <div class="topbar-right"><span class="local-pill"><i></i> ACCOUNT</span><span class="account-email" id="account-email">-</span><button class="logout-button" id="logout-button" type="button">Logout</button><span class="avatar">V</span></div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <section class="panel preset-panel">
+          <div class="panel-head"><div><span class="section-kicker">CHALLENGE PROFILES</span><h2>Preset Manager</h2></div><span class="preset-active-chip">● ACTIVE PROFILE</span></div>
+          <p class="panel-copy">Simpan pengaturan untuk setiap challenge. Saat preset diganti, Gift Mapping, Follow Mapping, dan cooldown tetap mengikuti preset aktif.</p>
+          <div class="preset-controls">
+            <label class="preset-select-wrap">Preset aktif<select id="active-preset-select" aria-label="Pilih preset"></select></label>
+            <div class="preset-actions"><button class="primary-button" id="create-preset-btn">＋ Create</button><button class="outline-button" id="rename-preset-btn">Rename</button><button class="outline-button danger-outline" id="delete-preset-btn">Delete</button><button class="outline-button" id="share-preset-btn">Share</button><button class="outline-button" id="import-preset-btn">Import code</button></div>
+          </div>
+          <div class="preset-footnote" id="preset-state-note">Pengaturan tersimpan di perangkat ini.</div>
+        </section>
+        <section class="panel home-status-panel">
+          <div class="panel-head"><div><span class="section-kicker">SYSTEM SNAPSHOT</span><h2>Connection Status</h2></div><span class="live-clock" id="clock">--:--:--</span></div>
+          <div class="home-status-grid">
+            <article class="home-status-item">
+              <span class="status-icon tiktok-icon">♪</span>
+              <div class="home-status-copy"><span class="status-label">TIKTOK CONNECTION</span><h3 id="tiktok-status">Not connected</h3><p id="tiktok-detail">Status akun belum tersedia.</p></div>
+              <span class="status-indicator muted" id="tiktok-dot"></span>
+              <span class="soon-chip" id="tiktok-chip">STATUS ONLY</span>
+            </article>
+            <article class="home-status-item">
+              <span class="status-icon mc-icon">▧</span>
+              <div class="home-status-copy"><span class="status-label">MINECRAFT WEBSOCKET</span><h3 id="mc-status">Waiting for link</h3><p id="mc-detail">WebSocket · Port 6464</p></div>
+              <span class="status-indicator muted" id="mc-dot"></span>
+            </article>
+          </div>
+        </section>
+        <section class="panel bridge-panel home-bridge-panel">
+          <div class="panel-head"><div><span class="section-kicker">IP WEBSOCKET</span><h2>Connect Minecraft</h2></div><span class="connection-badge" id="mc-badge"><i></i> DISCONNECTED</span></div>
+          <p class="panel-copy">Alamat WebSocket lokal untuk Minecraft Bedrock. Gunakan alamat yang ditampilkan aplikasi.</p>
+          <div class="address-label">SERVER ADDRESS</div>
+          <div class="address-box"><code id="server-address">ws://127.0.0.1:6464</code><button id="copy-address" aria-label="Copy server address">▢</button></div>
+          <div class="command-preview"><span>IN-GAME COMMAND</span><code>/connect ws://127.0.0.1:6464</code></div>
+          <button class="primary-button full-button" id="copy-connect">Copy connect command <span>↗</span></button>
+          <div class="bridge-foot"><span class="status-indicator muted" id="mc-dot-large"></span><span id="mc-foot-text">Menunggu Minecraft terhubung…</span></div>
+        </section>
+        <section class="panel overlay-home-panel">
+          <div class="panel-head"><div><span class="section-kicker">PUBLIC GIFT OVERLAY</span><h2>Gift Overlay</h2></div><span class="keycap">OBS</span></div>
+          <p class="panel-copy">Kelola alamat Worker dan tautan overlay publik untuk tampilan Gift Icon di OBS. Pengaturan per-gift tetap tersedia di tab Gift.</p>
+          <a class="primary-button overlay-settings-link" href="/gift-overlay-settings">Open Gift Overlay Settings <span>↗</span></a>
+        </section>
+        <section class="panel tiktok-home-panel">
+          <div class="panel-head"><div><span class="section-kicker">ACCOUNT STATUS</span><h2>TikTok Connection</h2></div><span class="soon-chip">READ ONLY</span></div>
+          <p class="panel-copy">Panel ini hanya menampilkan status akun yang tersedia di runtime. Pengelolaan koneksi akun tidak dilakukan dari halaman Home.</p>
+          <div class="readonly-account-status"><span class="status-indicator muted" id="tiktok-status-dot-secondary"></span><span id="tiktok-status-secondary">Status akun ditampilkan di Connection Status.</span></div>
+        </section>
+        <div class="dashboard-runtime-support" hidden aria-hidden="true">
+          <div id="gift-count">00 active rules</div>
+          <div id="event-system-status">Starting</div><div id="event-system-detail">Menyiapkan.</div><span id="event-system-dot" class="status-indicator muted"></span>
+          <div id="quick-rule-list"></div><div id="tiktok-events-list"></div>
+          <form id="tiktok-form"><input id="tiktok-username" type="text" disabled><button id="tiktok-connect-btn" type="submit" disabled>Connect</button></form>
+          <button type="button" id="tiktok-disconnect-btn" disabled>Disconnect</button>
+          <div id="tiktok-note"></div>
+          <div id="auto-connect-box"><input type="checkbox" id="auto-connect-enabled" disabled><span id="auto-connect-status"></span><span id="auto-connect-detail"></span></div>
+          <div id="real-chat-box"><input type="checkbox" id="real-chat-enabled" disabled><span id="real-chat-status"></span><span id="real-chat-detail"></span></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-gifts">
+        <div class="page-intro"><div class="eyebrow"><span class="eyebrow-line"></span> EVENT AUTOMATION</div><h1>Gift <em>rules.</em></h1><p class="hero-copy">Tentukan apa yang terjadi di Minecraft saat sebuah gift diterima.</p></div>
+        <div class="toolbar"><div><span class="section-kicker">YOUR MAPPINGS</span><h2 id="rules-title">2 configured rules</h2></div><button class="primary-button" id="add-gift-btn"><span>＋</span> Add gift</button></div>
+        <section class="panel simulator-panel"><div class="panel-head"><div><span class="section-kicker">OFFLINE TEST LAB</span><h2>Simulasi gift</h2></div><span class="simulation-chip">NO COINS NEEDED</span></div><p class="panel-copy">Pilih gift untuk berpura-pura menerimanya. VoxelLive akan menjalankan command mapping ke Minecraft jika world sudah terhubung.</p><div class="simulator-controls"><label for="simulate-gift">Pilih gift</label><select id="simulate-gift"></select><button class="primary-button" id="simulate-btn">Kirim simulasi <span>▶</span></button></div><div class="simulation-result" id="simulation-result" aria-live="polite">Siap untuk simulasi. Tidak memakai koin TikTok.</div></section>
+        <section class="panel follow-panel">
+          <div class="panel-head"><div><span class="section-kicker">FOLLOW TRIGGER</span><h2>Follow → Command</h2></div><span class="follow-chip">♥ TIKTOK EVENT</span></div>
+          <p class="panel-copy">Atur command Follow dan cara VoxelLive menyimpan username yang sudah memicu event. Penyimpanan dipisahkan untuk setiap akun TikTok LIVE.</p>
+          <div id="follow-form" class="follow-form">
+            <label class="toggle-line"><input type="checkbox" id="follow-enabled"><span class="toggle-ui"></span><span><b>Enable Follow Mapping</b><small>Command hanya berjalan sekali untuk setiap pengguna sesuai mode penyimpanan.</small></span></label>
+            <label class="field-label">Minecraft commands<textarea id="follow-command" maxlength="500" rows="5" placeholder="/tellraw @a {&quot;rawtext&quot;:[{&quot;text&quot;:&quot;Terima kasih {PlayerName}! (@{Username})&quot; }]}&#10;/summon lightning_bolt ~ ~ ~" autocomplete="off"></textarea><small class="command-help">Satu command per baris (maksimal 10). <code>{PlayerName}</code> = username TikTok (handle); <code>{Username}</code> = nama profil.</small></label>
+            <label class="field-label">Follow storage mode<select id="follow-storage-mode"><option value="per_live">Per LIVE — reset saat LIVE selesai</option><option value="permanent">Permanen — simpan selamanya</option></select></label>
+            <div class="cooldown-row"><label class="field-label">Global cooldown (ms)<input id="cooldown-ms" type="number" min="100" max="10000" step="100" value="500"></label><p>Jeda minimum antar command dari gift dan follow. Default 500 ms.</p></div>
+            <div class="follow-actions"><button type="button" class="outline-button" id="test-follow-btn">Test Follow command</button><button type="button" class="outline-button danger-outline" id="clear-follow-history">Clear Follow History</button></div>
+            <div class="follow-note" id="follow-note" aria-live="polite">Follow Mapping nonaktif sampai kamu mengaktifkannya.</div>
+          </div>
+        </section>
+
+        <section class="panel event-rule-panel">
+          <div class="panel-head"><div><span class="section-kicker">LIKE TRIGGER</span><h2>Like → Command</h2></div><span class="follow-chip">♥ PER VIEWER</span></div>
+          <p class="panel-copy">Setiap penonton memiliki penghitung Like sendiri. Jika target 18 dan penonton mengirim 20 Like, command berjalan 1 kali dan sisa 2 Like tetap dihitung.</p>
+          <div class="event-rule-form">
+            <label class="toggle-line"><input type="checkbox" id="like-enabled"><span class="toggle-ui"></span><span><b>Enable Like Mapping</b><small>Command dipicu setiap target Like tercapai per pengguna.</small></span></label>
+            <label class="field-label">Like requirement per user<input id="like-target" type="number" min="1" max="1000000" value="18"></label>
+            <label class="field-label">Minecraft commands<textarea id="like-command" maxlength="5000" rows="4" placeholder="/title @a title {PlayerName} liked!&#10;/summon lightning_bolt ~ ~ ~"></textarea><small class="command-help">Maksimal 10 command. Placeholder: <code>{PlayerName}</code> = handle TikTok; <code>{Username}</code> = nama profil.</small></label>
+          </div>
+        </section>
+
+        <section class="panel event-rule-panel">
+          <div class="panel-head"><div><span class="section-kicker">SHARE TRIGGER</span><h2>Share → Command</h2></div><span class="follow-chip">↗ TIKTOK EVENT</span></div>
+          <p class="panel-copy">Satu pengguna hanya memicu command Share sekali sesuai mode penyimpanan yang dipilih. Riwayat disimpan terpisah berdasarkan akun TikTok LIVE.</p>
+          <div class="event-rule-form">
+            <label class="toggle-line"><input type="checkbox" id="share-enabled"><span class="toggle-ui"></span><span><b>Enable Share Mapping</b><small>Jalankan command saat seseorang membagikan LIVE.</small></span></label>
+            <label class="field-label">Share storage mode<select id="share-storage-mode"><option value="per_live">Per LIVE — reset saat LIVE selesai</option><option value="permanent">Permanen — simpan selamanya</option></select></label>
+            <label class="field-label">Minecraft commands<textarea id="share-command" maxlength="5000" rows="4" placeholder="/title @a title Thanks {PlayerName}!&#10;/say Shared by {Username}"></textarea><small class="command-help">Maksimal 10 command. Placeholder: <code>{PlayerName}</code> = handle TikTok; <code>{Username}</code> = nama profil.</small></label>
+            <div class="follow-actions"><button type="button" class="outline-button danger-outline" id="clear-share-history">Clear Share History</button></div>
+            <div class="follow-note" id="event-history-note" aria-live="polite">Riwayat Follow dan Share dipisahkan per akun TikTok.</div>
+          </div>
+        </section>
+
+        <section class="panel event-settings-save-panel">
+          <div><span class="section-kicker">APPLY EVENT CHANGES</span><p class="panel-copy">Satu tombol menyimpan seluruh pengaturan Follow, Like, dan Share sekaligus.</p></div>
+          <button type="button" class="primary-button" id="save-event-settings">Save Event Settings <span>→</span></button>
+        </section>
+        <div class="gift-list" id="gift-list"></div>
+        <div class="notice-strip"><span class="notice-symbol">✳</span><p>Gunakan command Minecraft yang valid. Contoh: <code>/summon tnt ~ ~ ~</code>. Tombol Test akan mengirim command hanya saat WebSocket Minecraft tersambung. Placeholder event: <code>{PlayerName}</code> = handle TikTok; <code>{Username}</code> = nama profil.</p></div>
+      </section>
+
+      <footer class="main-footer"><span>VOXELLIVE <b>4.0</b></span><span>ONE REPOSITORY · ANDROID + WINDOWS</span></footer>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navigasi bawah"><button class="active" data-page="home"><span>⌂</span>Home</button><button data-page="gifts"><span>✳</span>Gift</button></nav>
+
+  <div class="modal-backdrop" id="gift-modal" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><span class="section-kicker">CUSTOM MAPPING</span><h2 id="modal-title">Add a gift rule</h2></div><button class="modal-close" id="close-modal" aria-label="Close">×</button></div><form id="gift-form"><input type="hidden" id="gift-id"><input type="hidden" id="gift-catalog-id"><section class="catalog-picker"><div class="catalog-title-row"><label for="gift-catalog-search">Pilih dari Gift Catalog TikTok</label><button type="button" class="catalog-refresh" id="refresh-catalog-btn">↻ Refresh</button></div><input id="gift-catalog-search" type="search" placeholder="Cari gift, misalnya Rose atau Lion…" autocomplete="off"><select id="gift-catalog-select" size="5" aria-label="Daftar gift TikTok"><option value="">Hubungkan TikTok untuk memuat katalog</option></select><small id="gift-catalog-note">Katalog akan dimuat saat kamu menekan Connect TikTok. Daftar dapat berbeda menurut wilayah dan pembaruan TikTok.</small></section><label>Gift name<input id="gift-name" required maxlength="50" placeholder="Pilih dari katalog di atas"></label><label>Emoji<input id="gift-emoji" maxlength="8" value="🎁" placeholder="🎁"></label>
+          <section class="gift-icon-settings" aria-labelledby="gift-icon-settings-title">
+            <div class="gift-icon-heading"><div><span class="section-kicker">OBS PUBLIC OVERLAY</span><h3 id="gift-icon-settings-title">Gift Icon Settings</h3><small>Pengaturan ini khusus untuk gift yang sedang diedit.</small></div><label class="gift-icon-enable"><input type="checkbox" id="gift-icon-enabled"> Enable Gift Icon</label></div>
+            <div id="gift-icon-fields" class="gift-icon-fields">
+              <div class="gift-icon-upload-row"><div class="gift-icon-upload"><label for="gift-icon-file">Gift Icon Image</label><input id="gift-icon-file" type="file" accept="image/png,image/jpeg,image/webp"><small>Upload PNG, JPG, atau WebP. Gambar akan diperkecil otomatis.</small><button type="button" class="outline-button" id="gift-icon-clear">Remove uploaded image</button></div><div class="gift-icon-preview" id="gift-icon-preview"><span>🎁</span></div></div>
+              <label>Custom Text <small class="font-note">Font: Minecraft Ten</small><input id="gift-custom-text" maxlength="80" placeholder="PUNCH II!"></label>
+              <label>Custom Icon URL <small class="font-note">Opsional — gunakan HTTPS atau upload gambar di atas.</small><input id="gift-icon-url" maxlength="600" placeholder="https://... (kosong = icon gift TikTok)"></label>
+              <label class="gift-checkbox"><input type="checkbox" id="gift-show-information" checked> Show Gift Information <small>Jumlah gift (×79) dan nama pengirim ditampilkan/disembunyikan bersama.</small></label>
+              <label>Sender Name <small class="font-note">Font: Minecraft Seven</small><select id="gift-sender-field"><option value="handle">{PlayerName} — Nama pengguna TikTok</option><option value="display_name">{Username} — Nama tampilan TikTok</option></select></label>
+              <div class="gift-icon-grid"><label>Animation<select id="gift-animation"><option value="glow_rotate_pulse">Glow + Rotate + Pulse</option><option value="glow">Glow only</option><option value="rotate">Rotate only</option><option value="pulse">Pulse only</option><option value="none">No animation</option></select></label><label>Duration (ms)<input id="gift-duration" type="number" min="1500" max="12000" step="250" value="4500"></label></div>
+            </div>
+            <small id="gift-icon-note" class="gift-icon-note">Untuk mengaktifkan tampilan OBS, atur Worker URL dan Public Overlay URL satu kali di <a href="/gift-overlay-settings" target="_blank" rel="noopener">Gift Overlay Settings</a>.</small>
+          </section>
+          <label>Minecraft commands<textarea id="gift-command" required maxlength="5000" rows="5" placeholder="/title @a title PlayerName Sent NameGift&#10;/summon tnt ~~~"></textarea><small class="command-help">Satu command per baris (maksimal 10). Placeholder: <code>{PlayerName}</code> = handle TikTok, <code>{Username}</code> = nama profil, <code>{NameGift}</code> = nama gift, <code>{AmountGift}</code> = jumlah gift.</small></label><small class="autosave-note" id="gift-autosave-note">Perubahan mapping tersimpan otomatis saat nama gift dan command sudah lengkap.</small><div class="modal-actions"><button type="button" class="outline-button" id="cancel-modal">Cancel</button><button type="submit" class="primary-button">Save rule <span>→</span></button></div></form></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
