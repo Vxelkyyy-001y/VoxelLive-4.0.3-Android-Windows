@@ -3,6 +3,8 @@
 
   const DEVICE_KEY = 'voxellive_kiospanel_device_id';
   const LOG_KEY = 'voxellive_kiospanel_activity';
+  const REMOTE_URL_KEY = 'voxellive_kiospanel_remote_url';
+  const REMOTE_TOKEN_KEY = 'voxellive_kiospanel_remote_token';
   const POLL_MS = 5000;
   const listeners = new Set();
   let timer = null;
@@ -34,7 +36,11 @@
     presetCount: 0,
     giftCount: 0,
     activeGiftCount: 0,
-    overlayRuleCount: 0
+    overlayRuleCount: 0,
+    remoteConfigured: false,
+    remoteConnected: false,
+    remoteLastSyncAt: 0,
+    remoteError: ''
   };
 
   function snapshot() {
@@ -78,6 +84,108 @@
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.message || path + ': HTTP ' + response.status);
     return data;
+  }
+
+  function getRemoteConfig() {
+    try {
+      return {
+        url: localStorage.getItem(REMOTE_URL_KEY) || '',
+        token: localStorage.getItem(REMOTE_TOKEN_KEY) || ''
+      };
+    } catch (_) {
+      return {url:'', token:''};
+    }
+  }
+
+  function configureRemote(urlValue, tokenValue) {
+    const url = String(urlValue || '').trim().replace(/\\/+$/, '');
+    const token = String(tokenValue || '').trim();
+    let parsed;
+    try { parsed = new URL(url); }
+    catch (_) { throw new Error('Masukkan HTTPS public host KiosPanel yang valid.'); }
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password ||
+        (parsed.pathname && parsed.pathname !== '/') || parsed.search || parsed.hash) {
+      throw new Error('Gunakan HTTPS host saja, tanpa path, query, atau password di URL.');
+    }
+    if (token.length < 32) throw new Error('Bridge token minimal 32 karakter.');
+    try {
+      localStorage.setItem(REMOTE_URL_KEY, parsed.origin);
+      localStorage.setItem(REMOTE_TOKEN_KEY, token);
+    } catch (_) {
+      throw new Error('Tidak dapat menyimpan konfigurasi lokal. Periksa ruang penyimpanan aplikasi.');
+    }
+    state.remoteConfigured = true;
+    state.remoteConnected = false;
+    state.remoteError = '';
+    recordActivity('Konfigurasi hosted KiosPanel disimpan di perangkat ini.');
+    emit();
+  }
+
+  function clearRemote() {
+    try {
+      localStorage.removeItem(REMOTE_URL_KEY);
+      localStorage.removeItem(REMOTE_TOKEN_KEY);
+    } catch (_) {}
+    state.remoteConfigured = false;
+    state.remoteConnected = false;
+    state.remoteLastSyncAt = 0;
+    state.remoteError = '';
+    recordActivity('Koneksi hosted KiosPanel dihapus dari perangkat ini.');
+    emit();
+    renderPanelUi();
+  }
+
+  let remoteInFlight = false;
+  async function syncRemote(localSnapshot) {
+    if (remoteInFlight) return;
+    const config = getRemoteConfig();
+    state.remoteConfigured = Boolean(config.url && config.token);
+    if (!state.remoteConfigured) {
+      state.remoteConnected = false;
+      state.remoteError = '';
+      return;
+    }
+    remoteInFlight = true;
+    try {
+      const response = await fetch(config.url + '/api/sync', {
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        cache: 'no-store',
+        headers: {
+          'Authorization': 'Bearer ' + config.token,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          device_id: state.deviceId,
+          device_name: 'VoxelLive device',
+          app_version: '4.0.3',
+          minecraft_connected: Boolean(localSnapshot.minecraftConnected),
+          active_preset: String(localSnapshot.activePreset || ''),
+          preset_count: Number(localSnapshot.presetCount || 0),
+          gift_count: Number(localSnapshot.giftCount || 0),
+          active_gift_count: Number(localSnapshot.activeGiftCount || 0),
+          overlay_rule_count: Number(localSnapshot.overlayRuleCount || 0)
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Hosted KiosPanel menolak sinkronisasi (HTTP ' + response.status + ').');
+      }
+      if (!state.remoteConnected) recordActivity('Terhubung ke hosted KiosPanel.');
+      state.remoteConnected = true;
+      state.remoteLastSyncAt = Date.now();
+      state.remoteError = '';
+    } catch (error) {
+      const message = error && error.message ? error.message : 'Gagal menghubungi hosted KiosPanel.';
+      if (state.remoteError !== message) recordActivity('Hosted KiosPanel: ' + message, 'warning');
+      state.remoteConnected = false;
+      state.remoteError = message;
+    } finally {
+      remoteInFlight = false;
+      emit();
+      renderPanelUi();
+    }
   }
 
   async function sync() {
@@ -141,6 +249,7 @@
         ].join(' · ')
       });
       emit();
+      void syncRemote(next);
       return snapshot();
     } catch (error) {
       const message = error && error.message ? error.message : 'Sinkronisasi KiosPanel gagal.';
@@ -188,6 +297,16 @@
     setText('kiospanel-preset-count', state.presetCount + ' preset(s)');
     setText('kiospanel-gift-value', state.activeGiftCount + ' / ' + state.giftCount);
     setText('kiospanel-overlay-value', String(state.overlayRuleCount));
+    const remoteUrl = document.getElementById('kiospanel-remote-url');
+    if (remoteUrl && document.activeElement !== remoteUrl) remoteUrl.value = getRemoteConfig().url;
+    const remoteStatus = document.getElementById('kiospanel-remote-status');
+    if (remoteStatus) {
+      remoteStatus.textContent = state.remoteConnected
+        ? 'Connected · last sync ' + new Date(state.remoteLastSyncAt).toLocaleTimeString('id-ID', {hour12:false})
+        : state.remoteConfigured
+          ? (state.remoteError || 'Configured · waiting for sync')
+          : 'Not configured. Set the host and same private token used by the KiosPanel container.';
+    }
     const list = document.getElementById('kiospanel-log-list');
     if (list) {
       list.replaceChildren();
@@ -289,6 +408,32 @@
       if (nav) nav.click();
       recordActivity('Gift Manager dibuka dari KiosPanel.');
     });
+    const remoteSaveButton = document.getElementById('kiospanel-remote-save');
+    if (remoteSaveButton) remoteSaveButton.addEventListener('click', async () => {
+      const url = document.getElementById('kiospanel-remote-url');
+      const token = document.getElementById('kiospanel-remote-token');
+      remoteSaveButton.disabled = true;
+      try {
+        configureRemote(url && url.value, token && token.value);
+        if (token) token.value = '';
+        remoteSaveButton.textContent = 'Saved';
+        recordActivity('Tes koneksi hosted KiosPanel dimulai.');
+        await sync();
+      } catch (error) {
+        const status = document.getElementById('kiospanel-remote-status');
+        if (status) status.textContent = error.message;
+      } finally {
+        remoteSaveButton.disabled = false;
+        window.setTimeout(() => { remoteSaveButton.textContent = 'Save & Connect'; }, 1800);
+        renderPanelUi();
+      }
+    });
+    const remoteClearButton = document.getElementById('kiospanel-remote-clear');
+    if (remoteClearButton) remoteClearButton.addEventListener('click', () => {
+      const token = document.getElementById('kiospanel-remote-token');
+      if (token) token.value = '';
+      clearRemote();
+    });
     const clearButton = document.getElementById('kiospanel-clear-log');
     if (clearButton) clearButton.addEventListener('click', () => {
       try { localStorage.removeItem(LOG_KEY); } catch (_) {}
@@ -313,7 +458,9 @@
     getActivityLog,
     openPanel,
     closePanel,
-    recordActivity
+    recordActivity,
+    configureRemote,
+    clearRemote
   });
   window.addEventListener("kiospanel:update", renderPanelUi);
   initPanelUi();
