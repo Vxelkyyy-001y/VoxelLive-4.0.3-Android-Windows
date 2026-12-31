@@ -268,3 +268,19 @@ input::placeholder,textarea::placeholder{color:#77708b!important}
 .modal-backdrop{background:rgba(4,3,9,.78)}
 .status-label,.section-kicker,.address-label,.command-preview span{color:#a99bc9}
 @media(max-width:760px){.home-status-grid{grid-template-columns:1fr}.home-status-item{padding:13px}.home-status-item .soon-chip{font-size:8px}.main-content{padding-left:16px;padding-right:16px}}
+
+/* Darken legacy Gift cards and form sub-panels to match the Home palette. */
+.gift-row{background:#171424!important;border-color:#302a43!important;color:#eeeaf8}
+.gift-emoji{background:#211b34!important;color:#d6caff}
+.gift-command,.gift-command code{color:#bcb3d0}
+.gift-command code,.command-preview code,.command-help code,.real-chat-box code{background:#100e1b!important;color:#d8d0ec!important;border-color:#302a43!important}
+.catalog-picker{background:#151222!important;border:1px solid #302a43;border-radius:10px}
+.catalog-picker input,.catalog-picker select{background:#100e1b!important;color:#eeeaf8!important;border-color:#39314f!important}
+.catalog-refresh{background:#211b34!important;color:#d8d0ec!important;border-color:#39314f!important}
+.follow-note,.simulation-result{background:#100e1b!important;color:#a99fbe!important;border-color:#302a43!important}
+.follow-chip,.event-rule-panel .follow-chip,.simulation-chip{background:#211b34!important;color:#cbbcff!important;border-color:#49396c!important}
+.logout-button{background:#211b34!important;color:#ddd5f0!important;border:1px solid #39314f!important}
+.auto-connect-box,.real-chat-box{background:#151222!important;border-color:#302a43!important;color:#eeeaf8}
+.auto-connect-status,.auto-connect-status.connected,.auto-connect-status.ready,.auto-connect-status.live_detected,.auto-connect-status.connecting,.auto-connect-status.reconnecting{background:#211b34!important;color:#cbbcff!important;border-color:#49396c!important}
+.auth-message{background:#211b34!important;color:#ded4ff!important}
+.auth-message.error{background:#3a202e!important;color:#ffc4cf!important}
