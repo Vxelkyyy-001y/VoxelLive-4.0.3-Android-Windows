@@ -200,6 +200,22 @@
           <button type="button" class="outline-button" id="kiospanel-copy-device">Copy Device ID</button>
         </article>
 
+        <article class="kiospanel-card kiospanel-remote-card">
+          <div class="kiospanel-card-top"><span class="kiospanel-card-icon">↗</span><span class="kiospanel-card-label">HOSTED KIOSPANEL BRIDGE</span></div>
+          <strong class="kiospanel-device-title">Remote connection</strong>
+          <label class="kiospanel-field">HTTPS public host
+            <input id="kiospanel-remote-url" type="url" inputmode="url" placeholder="https://your-panel.kiospanel.my.id" autocomplete="url">
+          </label>
+          <label class="kiospanel-field">Bridge token
+            <input id="kiospanel-remote-token" type="password" placeholder="Paste private token" autocomplete="new-password">
+          </label>
+          <div class="kiospanel-remote-actions">
+            <button type="button" class="primary-button" id="kiospanel-remote-save">Save & Connect</button>
+            <button type="button" class="outline-button" id="kiospanel-remote-clear">Clear</button>
+          </div>
+          <p class="kiospanel-card-copy" id="kiospanel-remote-status">Not configured. Set the host and same private token used by the KiosPanel container.</p>
+        </article>
+
         <article class="kiospanel-card">
           <div class="kiospanel-card-top"><span class="kiospanel-card-icon">▧</span><span class="kiospanel-card-label">MINECRAFT WEBSOCKET</span></div>
           <strong class="kiospanel-metric" id="kiospanel-mc-status">Checking…</strong>
