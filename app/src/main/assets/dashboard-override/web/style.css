@@ -360,3 +360,10 @@ input::placeholder,textarea::placeholder{color:#77708b!important}
 .tiktok-profile-entry .primary-button{white-space:nowrap;min-height:39px}
 .tiktok-profile-note{font-size:9px;font-weight:400;line-height:1.6;color:#9f96b5}
 @media(max-width:520px){.tiktok-profile-entry{align-items:stretch;flex-direction:column}.tiktok-profile-entry .primary-button{width:100%}}
+
+
+/* Central bridge and per-device pairing UI; never asks customers for the master token. */
+.kiospanel-server-host{display:block;margin:11px 0;padding:10px;border:1px solid #302a43;border-radius:8px;background:#100e1b;color:#c8bcf0;font:10px 'DM Mono',monospace;overflow-wrap:anywhere}
+.kiospanel-pair-code{display:block;margin-top:12px;padding:13px;border:1px dashed #8c83f0;border-radius:9px;background:#211b34;color:#e8ddff;text-align:center;font:700 20px 'DM Mono',monospace;letter-spacing:3px}
+.kiospanel-pair-code[hidden]{display:none}
+.kiospanel-remote-actions .primary-button:disabled{opacity:.65;cursor:default}
