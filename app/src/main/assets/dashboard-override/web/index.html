@@ -71,7 +71,7 @@
           <div class="preset-footnote" id="preset-state-note">Pengaturan tersimpan di perangkat ini.</div>
         </section>
         <section class="panel home-status-panel">
-          <div class="panel-head"><div><span class="section-kicker">SYSTEM SNAPSHOT</span><h2>Connection Status</h2></div><span class="live-clock" id="clock">--:--:--</span></div>
+          <div class="panel-head"><div><span class="section-kicker">SYSTEM SNAPSHOT</span><h2>Connection Status</h2></div><div class="home-status-meta"><span class="live-clock" id="clock">--:--:--</span><span class="kiospanel-pill" id="kiospanel-pill" data-state="syncing"><i></i><span id="kiospanel-label">KIOSPANEL SYNCING</span></span></div></div>
           <div class="home-status-grid">
             <article class="home-status-item">
               <span class="status-icon mc-icon">▧</span>
@@ -79,6 +79,7 @@
               <span class="status-indicator muted" id="mc-dot"></span>
             </article>
           </div>
+          <p class="kiospanel-summary" id="kiospanel-summary">KiosPanel lokal sedang menyiapkan sinkronisasi.</p>
         </section>
         <section class="panel bridge-panel home-bridge-panel">
           <div class="panel-head"><div><span class="section-kicker">IP WEBSOCKET</span><h2>Connect Minecraft</h2></div><span class="connection-badge" id="mc-badge"><i></i> DISCONNECTED</span></div>
@@ -180,6 +181,7 @@
           </section>
           <label>Minecraft commands<textarea id="gift-command" required maxlength="5000" rows="5" placeholder="/title @a title PlayerName Sent NameGift&#10;/summon tnt ~~~"></textarea><small class="command-help">Satu command per baris (maksimal 10). Placeholder: <code>{PlayerName}</code> = handle TikTok, <code>{Username}</code> = nama profil, <code>{NameGift}</code> = nama gift, <code>{AmountGift}</code> = jumlah gift.</small></label><small class="autosave-note" id="gift-autosave-note">Perubahan mapping tersimpan otomatis saat nama gift dan command sudah lengkap.</small><div class="modal-actions"><button type="button" class="outline-button" id="cancel-modal">Cancel</button><button type="submit" class="primary-button">Save rule <span>→</span></button></div></form></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/kiospanel.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
